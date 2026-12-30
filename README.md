@@ -53,6 +53,24 @@ Critical sound also needs critical notifications allowed on the phone.
 The names assume the place is called "Aurora". `event.aurora_watch` and the place
 sensors follow default rules (balanced, no bedtime), independent of recipients.
 
+## Why was (or wasn't) I alerted?
+
+The **Diagnostic** section of each device shows what the decisions are made of.
+
+| Entity | Purpose |
+| --- | --- |
+| `sensor.aurora_alert_status`, `sensor.aurora_<name>_alert_status` | first thing blocking "go out now"; all blockers, thresholds, brief status and brief time as attributes |
+| `sensor.aurora_kp_forecast_now` | forecast Kp, and the Kp needed for a 50 % chance at your place |
+| `sensor.aurora_solar_wind_bz` | southward (negative) Bz supports moderate activity |
+| `sensor.aurora_ovation_in_view` | highest OVATION probability to the north |
+| `sensor.aurora_forecast_confidence` | lower when cloud sources are missing or disagree |
+| `sensor.aurora_failed_data_sources` | feeds whose last fetch failed |
+
+The chance sensors list their `factors` (activity, darkness, moon, clear sky),
+`sensor.aurora_activity_now` each magnetometer station and whether it counted, and
+`sensor.aurora_clear_sky` the cloud layers. **Download diagnostics** on the
+integration page gives all of it as one file, without position, names and targets.
+
 ## Data sources
 
 | Source | Gives |

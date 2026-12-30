@@ -34,6 +34,7 @@ class Magnetics:
     ratio: float | None = None  # activity against the limit, 1.0 = reached
     time: datetime | None = None
     reduced: bool = False  # the overhead station is missing
+    stations: tuple = ()  # per assigned station: what it read and how it counted
 
 
 def assign_roles(stations: list[Station], home: float) -> dict[str, Station]:
@@ -49,31 +50,50 @@ def magnetics(
     stations: list[Station], home: float, horizon: float, now: datetime
 ) -> Magnetics:
     roles = assign_roles(stations, home)
-    live = {r: s for r, s in roles.items() if now - s.time <= R_MAX_AGE}
-    reduced = "overhead" not in live
-    if not reduced:
-        live.pop("south", None)
-    strong, moderate, ratios, times = [], [], [], []
-    for role, station in live.items():
+    reduced = "overhead" not in roles or now - roles["overhead"].time > R_MAX_AGE
+    strong, moderate, ratios, times, details = [], [], [], [], []
+    for role, station in roles.items():
         offset = station.mlat - home
         height = elevation(max(offset, 0.0) * KM_PER_DEG)
+        level = None
+        if now - station.time > R_MAX_AGE:
+            use = "stale"
+        elif role == "south" and not reduced:
+            use = "not_needed"
         # half a degree of tolerance: the far station sits right at 10 degrees
-        if role in ("north", "far") and height < horizon - 0.5:
-            continue
-        times.append(station.time)
-        if role in ("overhead", "south"):
-            limit = station.lower
-            if station.value > station.upper:
-                strong.append(height)
-            elif station.value > station.lower:
-                moderate.append(height)
+        elif role in ("north", "far") and height < horizon - 0.5:
+            use = "below_horizon"
         else:
-            limit = station.upper
-            if station.value > station.upper:
-                (strong if role == "north" else moderate).append(height)
-        ratios.append(station.value / limit)
+            use = "used"
+            times.append(station.time)
+            if role in ("overhead", "south"):
+                limit = station.lower
+                if station.value > station.upper:
+                    level = "strong"
+                elif station.value > station.lower:
+                    level = "moderate"
+            else:
+                limit = station.upper
+                if station.value > station.upper:
+                    level = "strong" if role == "north" else "moderate"
+            if level:
+                (strong if level == "strong" else moderate).append(height)
+            ratios.append(station.value / limit)
+        details.append(
+            {
+                "station": station.code,
+                "role": role,
+                "magnetic_latitude": round(station.mlat, 1),
+                "value": station.value,
+                "lower_limit": station.lower,
+                "upper_limit": station.upper,
+                "time": station.time.isoformat(),
+                "use": use,
+                "level": level,
+            }
+        )
     if not times:
-        return Magnetics(reduced=reduced)
+        return Magnetics(reduced=reduced, stations=tuple(details))
     hits = strong or moderate
     return Magnetics(
         True,
@@ -82,6 +102,7 @@ def magnetics(
         max(ratios),
         max(times),
         reduced,
+        tuple(details),
     )
 
 

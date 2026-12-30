@@ -1,6 +1,6 @@
 """Hourly chance, best two-hour window, tiers."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from itertools import pairwise
 from math import exp
@@ -43,6 +43,7 @@ class Window:
     chance: float | None  # None when cloud is unknown
     potential: float
     weakest: str
+    factors: dict = field(default_factory=dict)  # window means, 0..1
 
 
 def activity(kp: float, kp50: float, constants: Constants = Constants()) -> float:
@@ -102,6 +103,7 @@ def best_window(hours: list[Hour]) -> Window | None:
         mean(best, "chance") if known else None,
         mean(best, "potential"),
         min(factors, key=factors.get) if known else "cloud_unknown",
+        factors,
     )
 
 

@@ -213,3 +213,25 @@ def test_cloud_file_starting_next_hour_still_covers_now():
     data = feed(now, r=STRONG)
     data["smhi"] = {h: v for h, v in data["smhi"].items() if h > "2026-12-30T19:30"}
     assert night.engine.tick(now, data, night.people, night.state).clear == 1
+
+
+def test_reports_name_what_blocks_the_alert():
+    def blockers(clock, **inputs):
+        night = Night()
+        result = night.tick(at(DAY, clock), kp=2.0, **inputs)
+        return result.reports["p"]["blockers"]
+
+    assert blockers("15:00", r=STRONG)[0] == "not_dark"
+    assert blockers("20:00")[0] == "no_magnetometer"
+    assert blockers("20:00", r={}) == ["no_activity"]
+    assert blockers("20:00", r=MODERATE) == ["too_few_signs"]
+    assert blockers("20:00", r=STRONG, cloud=1.0) == ["cloudy"]
+    assert blockers("23:30", r=STRONG) == ["asleep"]
+    # a strong event under an unknown sky is sent, then the pause starts
+    night = Night()
+    sent = night.tick(at(DAY, "20:00"), r=STRONG, cloud=None)
+    assert ("p", "go_now") in [(who, m.kind) for who, m in sent.messages]
+    assert sent.reports["p"]["blockers"] == ["paused"]
+    assert sent.reports["p"]["paused_until"]
+    used = {s["station"]: s["use"] for s in sent.magnetics.stations}
+    assert used["NUR"] == "used"

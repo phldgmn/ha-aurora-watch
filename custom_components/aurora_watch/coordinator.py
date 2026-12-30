@@ -78,6 +78,7 @@ class AuroraCoordinator(DataUpdateCoordinator[Result]):
         self.state: dict = {}
         self.record: dict | None = None
         self.feeds: dict = {}
+        self.sources: dict[str, dict] = {}  # last fetch per feed
         self.event_listeners: list[Callable[[machine.Message], None]] = []
         self._due: dict[str, datetime] = {}
         self._mlats: dict[str, float] = {}
@@ -194,6 +195,12 @@ class AuroraCoordinator(DataUpdateCoordinator[Result]):
             *(job(now) for job in jobs.values()), return_exceptions=True
         )
         for key, result in zip(jobs, results, strict=True):
+            error = None
+            if isinstance(result, Exception):
+                # no message text: request errors carry the URL with the position
+                status = getattr(result, "status", "")
+                error = f"{type(result).__name__} {status}".strip()
+            self.sources[key] = {"fetched": now.isoformat(), "error": error}
             if isinstance(result, Exception):
                 # old data stays; the engine judges its age by its own timestamp
                 _LOGGER.warning("Could not update %s: %r", key, result)

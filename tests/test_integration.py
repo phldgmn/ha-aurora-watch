@@ -1,17 +1,22 @@
 """The integration inside Home Assistant, fed with the recorded samples."""
 
+import json
 import re
 
 import pytest
 from homeassistant.config_entries import SOURCE_USER
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers.json import ExtendedJSONEncoder
 from pytest_homeassistant_custom_component.common import (
     async_capture_events,
     async_mock_service,
 )
 
 from custom_components.aurora_watch.const import DOMAIN
+from custom_components.aurora_watch.diagnostics import (
+    async_get_config_entry_diagnostics,
+)
 
 from .common import fixture
 
@@ -119,6 +124,16 @@ async def test_setup_entities_recipient_and_wake_me(hass, web, hass_storage):
 
     registry = er.async_get(hass)
     assert registry.async_get(switch).config_subentry_id == subentry_id
+
+    # the diagnostics explain the decision and keep private data out
+    status = hass.states.get("sensor.aurora_phil_alert_status")
+    assert status.state == status.attributes["blockers"][0]
+    assert hass.states.get("sensor.aurora_alert_status")
+    assert hass.states.get("sensor.aurora_failed_data_sources").state == "0"
+    dump = await async_get_config_entry_diagnostics(hass, entry)
+    text = json.dumps(dump, cls=ExtendedJSONEncoder)  # as HA writes the download
+    assert "notify.phone" not in text and "13.5" not in str(dump["place"])
+    assert dump["result"]["reports"][subentry_id]["blockers"]
 
 
 async def test_impossible_brief_window_is_rejected(hass, web):

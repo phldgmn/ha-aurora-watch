@@ -13,6 +13,21 @@ BALANCES = {
     "balanced": (0.30, 0.50, 1),
     "fewer_misses": (0.20, 0.35, 0),
 }
+# why no "go out now" alert is sent, most fundamental first
+BLOCKERS = (
+    "off_season",
+    "message_off",
+    "away",
+    "not_dark",
+    "asleep",
+    "paused",
+    "no_magnetometer",
+    "no_activity",
+    "cloudy",
+    "cloud_unknown",
+    "moderate_while_asleep",
+    "too_few_signs",
+)
 
 
 @dataclass(frozen=True)
@@ -168,25 +183,44 @@ def _evening(state: State, rules: Rules, tick: Tick, out: list) -> None:
         out.append(Message("upgrade" if up else "downgrade", data))
 
 
+def _wake(state: State, rules: Rules) -> bool:
+    return rules.wake_me == "always" or (rules.wake_me == "offered" and state.wake_me)
+
+
+def _clear_ok(rules: Rules, tick: Tick) -> bool:
+    return tick.clear is not None and tick.clear >= rules.clear_threshold
+
+
+def blockers(state: State, rules: Rules, tick: Tick) -> list[str]:
+    """What stands between this tick and a "go out now" alert. Empty: send it."""
+    moderate = tick.strength == "moderate"
+    failed = {
+        "off_season": tick.off_season,
+        "message_off": "go_now" not in rules.messages,
+        "away": not tick.home,
+        "not_dark": not tick.dark,
+        "asleep": not (tick.awake or _wake(state, rules)),
+        "paused": _paused(state, rules, tick.now),
+        "no_magnetometer": not tick.r_fresh,
+        "no_activity": tick.r_fresh and tick.strength is None,
+        "cloudy": tick.clear is not None and not _clear_ok(rules, tick),
+        # unknown cloud: only strong events, and the message says so
+        "cloud_unknown": tick.clear is None and tick.strength != "strong",
+        "moderate_while_asleep": moderate and not tick.awake,
+        "too_few_signs": moderate
+        and not moderate_ok(rules.extra_signs, tick.streak, tick.south, tick.oval),
+    }
+    return [name for name in BLOCKERS if failed[name]]
+
+
 def _live(state: State, rules: Rules, tick: Tick, out: list) -> None:
     if not tick.home or not tick.dark or _paused(state, rules, tick.now):
         return
-    wake = rules.wake_me == "always" or (rules.wake_me == "offered" and state.wake_me)
-    if not (tick.awake or wake):
+    if not (tick.awake or _wake(state, rules)):
         return
-    clear_ok = tick.clear is not None and tick.clear >= rules.clear_threshold
+    clear_ok = _clear_ok(rules, tick)
 
-    alert = False
-    if "go_now" in rules.messages and tick.r_fresh:
-        strong = tick.strength == "strong"
-        moderate = (
-            tick.strength == "moderate"
-            and tick.awake
-            and moderate_ok(rules.extra_signs, tick.streak, tick.south, tick.oval)
-        )
-        # unknown cloud: only strong events, and the message says so
-        alert = (strong and (clear_ok or tick.clear is None)) or (moderate and clear_ok)
-    if alert:
+    if not blockers(state, rules, tick):
         state.last_alert = tick.now.isoformat()
         state.alert_night = tick.night
         out.append(
@@ -222,3 +256,45 @@ def phase(state: State, rules: Rules, tick: Tick) -> str:
     if state.briefed:
         return "briefed"
     return "quiet_watch" if tick.dark else "idle"
+
+
+def _brief_status(state: State, rules: Rules, tick: Tick) -> str:
+    if tick.off_season:
+        return "off_season"
+    if state.briefed:
+        return "sent"
+    if state.brief_checked:
+        return "below_threshold" if "brief" in rules.messages else "turned_off"
+    if not tick.home:
+        return "away"
+    if not tick.awake:
+        return "asleep"
+    if not tick.brief_due:
+        return "not_due"
+    return "no_forecast"
+
+
+def report(state: State, rules: Rules, tick: Tick) -> dict:
+    """The settings and state behind this recipient's decisions, after `step`."""
+    paused_until = None
+    if _paused(state, rules, tick.now):
+        paused_until = datetime.fromisoformat(state.last_alert) + rules.pause
+        paused_until = paused_until.isoformat()
+    return {
+        "blockers": blockers(state, rules, tick),
+        "brief": _brief_status(state, rules, tick),
+        "brief_threshold": rules.brief_threshold,
+        "clear_threshold": rules.clear_threshold,
+        "extra_signs_needed": rules.extra_signs,
+        "consecutive_readings": tick.streak,
+        "bz_south": tick.south,
+        "oval_in_view": tick.oval,
+        "solar_wind_ahead": tick.ahead,
+        "awake": tick.awake,
+        "wake_me": _wake(state, rules),
+        "home": tick.home,
+        "paused_until": paused_until,
+        "heads_up_sent": state.heads_up,
+        "forecast_level": state.level,
+        "pending_level": state.pending,
+    }

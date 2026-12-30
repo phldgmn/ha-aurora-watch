@@ -51,6 +51,8 @@ class Result:
     magnetics: nowcast.Magnetics
     visible: bool
     watching: bool
+    reports: dict  # recipient id -> why something was or was not sent
+    inputs: dict  # the values behind this step
 
 
 def night_of(local: datetime) -> date:
@@ -70,6 +72,13 @@ def _hour(value: datetime) -> datetime:
 
 def _time(value: str) -> datetime:
     return datetime.fromisoformat(value)
+
+
+def _kp_at(rows: list, start: datetime) -> float | None:
+    """Value of the three-hour Kp slot holding `start`; `rows` are sorted."""
+    return next(
+        (v for t, v in reversed(rows) if t <= start < t + timedelta(hours=3)), None
+    )
 
 
 class Engine:
@@ -126,10 +135,7 @@ class Engine:
         spread = {_time(t): v for t, v in (data.get("ensemble") or {}).items()}
         out, penalties = [], []
         for start in self.night_info(night)[0]:
-            value = next(
-                (v for t, v in reversed(kp) if t <= start < t + timedelta(hours=3)),
-                None,
-            )
+            value = _kp_at(kp, start)
             if value is None:
                 continue
             mid = start + timedelta(minutes=30)
@@ -202,11 +208,9 @@ class Engine:
             state["checked"] = now.isoformat()
             state["seq"] = state.get("seq", 0) + 1
 
-        clear, _ = sky.clear_sky(
-            (data.get("smhi") or {}).get(current.isoformat()),
-            (data.get("met") or {}).get(current.isoformat()),
-            c,
-        )
+        layers = (data.get("smhi") or {}).get(current.isoformat())
+        total = (data.get("met") or {}).get(current.isoformat())
+        clear, disagreement = sky.clear_sky(layers, total, c)
         stations = [
             nowcast.Station(s[0], s[1], s[2], s[3], s[4], _time(s[5]))
             for s in data.get("stations") or []
@@ -224,10 +228,8 @@ class Engine:
         south = nowcast.wind_south(rows, now, c)
         oval = data.get("ovation")
         in_view = None if oval is None else oval[1] >= c.ovation_in_view
-        dark = (
-            not off_season
-            and sky.sun_elevation(now, place.lat, place.lon) <= -place.darkness
-        )
+        sun = sky.sun_elevation(now, place.lat, place.lon)
+        dark = not off_season and sun <= -place.darkness
         visible = bool(
             dark
             and mag.strength
@@ -239,7 +241,7 @@ class Engine:
             )
         )
 
-        messages, before, phases = [], {}, {}
+        messages, before, phases, reports = [], {}, {}, {}
         states = state.setdefault("recipients", {})
         for person in (Recipient(PLACE, bedtime=None), *recipients):
             bed = self._bed(night, person)
@@ -282,7 +284,30 @@ class Engine:
             own = machine.State(**states.get(person.id, {}))
             messages += [(person.id, m) for m in machine.step(own, person.rules, tick)]
             phases[person.id] = machine.phase(own, person.rules, tick)
+            reports[person.id] = machine.report(own, person.rules, tick) | {
+                "brief_at": due.isoformat(),
+                "bedtime": bed and bed.isoformat(),
+            }
             states[person.id] = asdict(own)
+
+        moon_height, moon_lit = sky.moon(now, place.lat, place.lon)
+        kp_rows = sorted((_time(t), v) for t, v in data.get("kp") or [])
+        arrived = [bz for t, bz in rows if t <= now]
+        inputs = {
+            "sun_elevation": round(sun, 1),
+            "dark_below": -place.darkness,
+            "moon_elevation": round(moon_height, 1),
+            "moon_illumination": round(moon_lit, 2),
+            "kp": _kp_at(kp_rows, current),
+            "kp_for_half_chance": round(self.kp50, 1),
+            "cloud_low_medium_high": layers,
+            "cloud_second_opinion": total,
+            "cloud_disagreement": round(disagreement, 2),
+            "bz": arrived[-1] if arrived else None,
+            "bz_south_limit": c.bz_south,
+            "ovation": None if oval is None else oval[1],
+            "ovation_support_from": c.ovation_in_view,
+        }
 
         return Result(
             messages=messages,
@@ -297,4 +322,6 @@ class Engine:
             magnetics=mag,
             visible=visible,
             watching=dark and (clear is None or clear >= 0.2),
+            reports=reports,
+            inputs=inputs,
         )

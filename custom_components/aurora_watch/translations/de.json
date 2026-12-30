@@ -196,6 +196,39 @@
       },
       "clear_sky": {
         "name": "Klarer Himmel"
+      },
+      "kp_forecast": {
+        "name": "Kp-Vorhersage jetzt"
+      },
+      "solar_wind_bz": {
+        "name": "Sonnenwind Bz"
+      },
+      "ovation": {
+        "name": "OVATION in Sichtweite"
+      },
+      "confidence": {
+        "name": "Vorhersagesicherheit"
+      },
+      "alert_status": {
+        "name": "Alarmstatus",
+        "state": {
+          "ready": "Alarmbereit",
+          "off_season": "Außerhalb der Saison",
+          "message_off": "Jetzt rausgehen abgeschaltet",
+          "away": "Nicht zu Hause",
+          "not_dark": "Nicht dunkel genug",
+          "asleep": "Schläft",
+          "paused": "Pause nach letztem Alarm",
+          "no_magnetometer": "Keine aktuellen Magnetometerdaten",
+          "no_activity": "Keine magnetische Aktivität",
+          "cloudy": "Zu bewölkt",
+          "cloud_unknown": "Bewölkung unbekannt",
+          "moderate_while_asleep": "Mäßige Aktivität während des Schlafs",
+          "too_few_signs": "Zu wenige Zusatzsignale"
+        }
+      },
+      "failed_sources": {
+        "name": "Ausgefallene Datenquellen"
       }
     },
     "binary_sensor": {
