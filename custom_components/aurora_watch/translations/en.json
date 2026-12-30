@@ -1,0 +1,239 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Place",
+        "data": {
+          "name": "Name",
+          "location": "Location",
+          "angle": "Lowest visible angle to the north",
+          "weather_entity": "Second weather source"
+        },
+        "data_description": {
+          "angle": "Measure the treeline or ridge with a phone level. Kp for a 50 % chance near 57° magnetic latitude: 5° → 2.2, 10° → 3.3, 20° → 4.3, 30° → 4.7.",
+          "weather_entity": "A weather entity with an hourly forecast, used to cross-check SMHI cloud."
+        },
+        "sections": {
+          "advanced": {
+            "name": "Advanced",
+            "data": {
+              "darkness": "Sun below horizon for live alerts",
+              "moon": "Moon reduction",
+              "solar_wind": "Use solar wind",
+              "ovation": "Use OVATION",
+              "log_path": "Night log folder"
+            },
+            "data_description": {
+              "log_path": "Empty: config/aurora_watch. Point to a USB or network path to spare the SD card."
+            }
+          }
+        }
+      },
+      "reconfigure": {
+        "title": "Place",
+        "data": {
+          "name": "Name",
+          "location": "Location",
+          "angle": "Lowest visible angle to the north",
+          "weather_entity": "Second weather source"
+        },
+        "data_description": {
+          "angle": "Measure the treeline or ridge with a phone level. Kp for a 50 % chance near 57° magnetic latitude: 5° → 2.2, 10° → 3.3, 20° → 4.3, 30° → 4.7.",
+          "weather_entity": "A weather entity with an hourly forecast, used to cross-check SMHI cloud."
+        },
+        "sections": {
+          "advanced": {
+            "name": "Advanced",
+            "data": {
+              "darkness": "Sun below horizon for live alerts",
+              "moon": "Moon reduction",
+              "solar_wind": "Use solar wind",
+              "ovation": "Use OVATION",
+              "log_path": "Night log folder"
+            },
+            "data_description": {
+              "log_path": "Empty: config/aurora_watch. Point to a USB or network path to spare the SD card."
+            }
+          }
+        }
+      },
+      "confirm": {
+        "title": "Check your view",
+        "description": "Magnetic latitude {mlat}°. A 50 % naked-eye chance needs Kp {kp}. Change the angle to recalculate, or submit unchanged to save.",
+        "data": {
+          "angle": "Lowest visible angle to the north"
+        }
+      }
+    },
+    "error": {
+      "path_not_allowed": "This folder is not in allowlist_external_dirs.",
+      "no_magnetic_latitude": "No magnetic latitude for this point."
+    },
+    "abort": {
+      "reconfigure_successful": "Saved."
+    }
+  },
+  "config_subentries": {
+    "recipient": {
+      "entry_type": "Recipient",
+      "initiate_flow": {
+        "user": "Add recipient"
+      },
+      "step": {
+        "user": {
+          "title": "New recipient",
+          "data": {
+            "name": "Name",
+            "notify": "Notify target",
+            "messages": "Messages",
+            "balance": "Alert balance",
+            "bedtime": "Bedtime",
+            "wake_me": "Wake me",
+            "person": "Only when at home",
+            "language": "Language"
+          },
+          "sections": {
+            "advanced": {
+              "name": "Advanced",
+              "data": {
+                "bedtime_weekend": "Bedtime Friday and Saturday",
+                "bedtime_entity": "Bedtime from helper",
+                "quiet_until": "Quiet until",
+                "brief_earliest": "Brief: earliest",
+                "brief_latest": "Brief: latest",
+                "brief_delay": "Brief delay after sunset",
+                "critical": "Critical sound for wake-up alerts",
+                "pause": "Pause between alerts",
+                "brief_threshold": "Custom: chance needed for a brief",
+                "clear_threshold": "Custom: clear sky needed for a live alert",
+                "extra_signs": "Custom: extra signs for moderate activity"
+              }
+            }
+          }
+        },
+        "reconfigure": {
+          "title": "Edit recipient",
+          "data": {
+            "name": "Name",
+            "notify": "Notify target",
+            "messages": "Messages",
+            "balance": "Alert balance",
+            "bedtime": "Bedtime",
+            "wake_me": "Wake me",
+            "person": "Only when at home",
+            "language": "Language"
+          },
+          "sections": {
+            "advanced": {
+              "name": "Advanced",
+              "data": {
+                "bedtime_weekend": "Bedtime Friday and Saturday",
+                "bedtime_entity": "Bedtime from helper",
+                "quiet_until": "Quiet until",
+                "brief_earliest": "Brief: earliest",
+                "brief_latest": "Brief: latest",
+                "brief_delay": "Brief delay after sunset",
+                "critical": "Critical sound for wake-up alerts",
+                "pause": "Pause between alerts",
+                "brief_threshold": "Custom: chance needed for a brief",
+                "clear_threshold": "Custom: clear sky needed for a live alert",
+                "extra_signs": "Custom: extra signs for moderate activity"
+              }
+            }
+          }
+        }
+      },
+      "error": {
+        "brief_window": "The brief window must start after noon and before it ends."
+      },
+      "abort": {
+        "reconfigure_successful": "Saved."
+      }
+    }
+  },
+  "selector": {
+    "messages": {
+      "options": {
+        "brief": "Evening brief",
+        "update": "Updates",
+        "heads_up": "Heads-up",
+        "go_now": "Go out now"
+      }
+    },
+    "balance": {
+      "options": {
+        "fewer_alarms": "Fewer false alarms",
+        "balanced": "Balanced",
+        "fewer_misses": "Fewer misses",
+        "custom": "Custom"
+      }
+    },
+    "wake_me": {
+      "options": {
+        "offered": "Offered in the brief",
+        "never": "Never",
+        "always": "Always for strong activity"
+      }
+    },
+    "language": {
+      "options": {
+        "auto": "Home Assistant language",
+        "en": "English",
+        "de": "Deutsch"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "chance_tonight": {
+        "name": "Chance tonight"
+      },
+      "chance_before_bedtime": {
+        "name": "Chance before bedtime"
+      },
+      "activity_now": {
+        "name": "Activity now"
+      },
+      "clear_sky": {
+        "name": "Clear sky"
+      }
+    },
+    "binary_sensor": {
+      "visible_now": {
+        "name": "Visible now"
+      }
+    },
+    "event": {
+      "watch": {
+        "name": "Watch",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "brief": "Evening brief",
+              "upgrade": "Upgrade",
+              "downgrade": "Downgrade",
+              "heads_up": "Heads-up",
+              "go_now": "Go out now"
+            }
+          }
+        }
+      }
+    },
+    "switch": {
+      "wake_me_tonight": {
+        "name": "Wake me tonight"
+      }
+    },
+    "button": {
+      "seen": {
+        "name": "Seen"
+      },
+      "not_seen": {
+        "name": "Not seen"
+      },
+      "send_test": {
+        "name": "Send test message"
+      }
+    }
+  }
+}

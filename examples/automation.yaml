@@ -1,0 +1,17 @@
+# Optional: the integration already sends notifications itself.
+# This turns on a light when the live rule fires.
+alias: Aurora - porch light blink
+triggers:
+  - trigger: state
+    entity_id: event.aurora_watch
+conditions:
+  - condition: state
+    entity_id: event.aurora_watch
+    attribute: event_type
+    state: go_now
+actions:
+  - action: light.turn_on
+    target:
+      entity_id: light.porch
+    data:
+      flash: long

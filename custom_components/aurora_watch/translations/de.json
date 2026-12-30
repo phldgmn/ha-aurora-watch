@@ -1,0 +1,239 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Ort",
+        "data": {
+          "name": "Name",
+          "location": "Standort",
+          "angle": "Kleinster sichtbarer Winkel nach Norden",
+          "weather_entity": "Zweite Wetterquelle"
+        },
+        "data_description": {
+          "angle": "Baumlinie oder Höhenzug mit der Handy-Wasserwaage messen. Kp für 50 % Chance bei etwa 57° magnetischer Breite: 5° → 2,2, 10° → 3,3, 20° → 4,3, 30° → 4,7.",
+          "weather_entity": "Wetter-Entität mit Stundenvorhersage als Gegenprobe zur SMHI-Bewölkung."
+        },
+        "sections": {
+          "advanced": {
+            "name": "Erweitert",
+            "data": {
+              "darkness": "Sonne unter dem Horizont für Live-Alarme",
+              "moon": "Mondabschlag",
+              "solar_wind": "Sonnenwind verwenden",
+              "ovation": "OVATION verwenden",
+              "log_path": "Ordner für das Nachtprotokoll"
+            },
+            "data_description": {
+              "log_path": "Leer: config/aurora_watch. Ein USB- oder Netzwerkpfad schont die SD-Karte."
+            }
+          }
+        }
+      },
+      "reconfigure": {
+        "title": "Ort",
+        "data": {
+          "name": "Name",
+          "location": "Standort",
+          "angle": "Kleinster sichtbarer Winkel nach Norden",
+          "weather_entity": "Zweite Wetterquelle"
+        },
+        "data_description": {
+          "angle": "Baumlinie oder Höhenzug mit der Handy-Wasserwaage messen. Kp für 50 % Chance bei etwa 57° magnetischer Breite: 5° → 2,2, 10° → 3,3, 20° → 4,3, 30° → 4,7.",
+          "weather_entity": "Wetter-Entität mit Stundenvorhersage als Gegenprobe zur SMHI-Bewölkung."
+        },
+        "sections": {
+          "advanced": {
+            "name": "Erweitert",
+            "data": {
+              "darkness": "Sonne unter dem Horizont für Live-Alarme",
+              "moon": "Mondabschlag",
+              "solar_wind": "Sonnenwind verwenden",
+              "ovation": "OVATION verwenden",
+              "log_path": "Ordner für das Nachtprotokoll"
+            },
+            "data_description": {
+              "log_path": "Leer: config/aurora_watch. Ein USB- oder Netzwerkpfad schont die SD-Karte."
+            }
+          }
+        }
+      },
+      "confirm": {
+        "title": "Sicht prüfen",
+        "description": "Magnetische Breite {mlat}°. Für 50 % Chance mit bloßem Auge braucht es Kp {kp}. Winkel ändern zum Neuberechnen, unverändert absenden zum Speichern.",
+        "data": {
+          "angle": "Kleinster sichtbarer Winkel nach Norden"
+        }
+      }
+    },
+    "error": {
+      "path_not_allowed": "Dieser Ordner steht nicht in allowlist_external_dirs.",
+      "no_magnetic_latitude": "Für diesen Punkt gibt es keine magnetische Breite."
+    },
+    "abort": {
+      "reconfigure_successful": "Gespeichert."
+    }
+  },
+  "config_subentries": {
+    "recipient": {
+      "entry_type": "Empfänger",
+      "initiate_flow": {
+        "user": "Empfänger hinzufügen"
+      },
+      "step": {
+        "user": {
+          "title": "Neuer Empfänger",
+          "data": {
+            "name": "Name",
+            "notify": "Benachrichtigungsziel",
+            "messages": "Nachrichten",
+            "balance": "Alarm-Abwägung",
+            "bedtime": "Schlafenszeit",
+            "wake_me": "Wecken",
+            "person": "Nur wenn zu Hause",
+            "language": "Sprache"
+          },
+          "sections": {
+            "advanced": {
+              "name": "Erweitert",
+              "data": {
+                "bedtime_weekend": "Schlafenszeit Freitag und Samstag",
+                "bedtime_entity": "Schlafenszeit aus Helfer",
+                "quiet_until": "Ruhe bis",
+                "brief_earliest": "Abendbericht: frühestens",
+                "brief_latest": "Abendbericht: spätestens",
+                "brief_delay": "Verzögerung nach Sonnenuntergang",
+                "critical": "Kritischer Ton für Weckalarme",
+                "pause": "Pause zwischen Alarmen",
+                "brief_threshold": "Eigene Werte: Mindestchance für den Abendbericht",
+                "clear_threshold": "Eigene Werte: klarer Himmel für Live-Alarm",
+                "extra_signs": "Eigene Werte: Zusatzsignale bei mäßiger Aktivität"
+              }
+            }
+          }
+        },
+        "reconfigure": {
+          "title": "Empfänger bearbeiten",
+          "data": {
+            "name": "Name",
+            "notify": "Benachrichtigungsziel",
+            "messages": "Nachrichten",
+            "balance": "Alarm-Abwägung",
+            "bedtime": "Schlafenszeit",
+            "wake_me": "Wecken",
+            "person": "Nur wenn zu Hause",
+            "language": "Sprache"
+          },
+          "sections": {
+            "advanced": {
+              "name": "Erweitert",
+              "data": {
+                "bedtime_weekend": "Schlafenszeit Freitag und Samstag",
+                "bedtime_entity": "Schlafenszeit aus Helfer",
+                "quiet_until": "Ruhe bis",
+                "brief_earliest": "Abendbericht: frühestens",
+                "brief_latest": "Abendbericht: spätestens",
+                "brief_delay": "Verzögerung nach Sonnenuntergang",
+                "critical": "Kritischer Ton für Weckalarme",
+                "pause": "Pause zwischen Alarmen",
+                "brief_threshold": "Eigene Werte: Mindestchance für den Abendbericht",
+                "clear_threshold": "Eigene Werte: klarer Himmel für Live-Alarm",
+                "extra_signs": "Eigene Werte: Zusatzsignale bei mäßiger Aktivität"
+              }
+            }
+          }
+        }
+      },
+      "error": {
+        "brief_window": "Das Berichtsfenster muss nach 12 Uhr und vor seinem Ende beginnen."
+      },
+      "abort": {
+        "reconfigure_successful": "Gespeichert."
+      }
+    }
+  },
+  "selector": {
+    "messages": {
+      "options": {
+        "brief": "Abendbericht",
+        "update": "Aktualisierungen",
+        "heads_up": "Vorwarnung",
+        "go_now": "Jetzt rausgehen"
+      }
+    },
+    "balance": {
+      "options": {
+        "fewer_alarms": "Weniger Fehlalarme",
+        "balanced": "Ausgewogen",
+        "fewer_misses": "Weniger verpassen",
+        "custom": "Eigene Werte"
+      }
+    },
+    "wake_me": {
+      "options": {
+        "offered": "Im Abendbericht angeboten",
+        "never": "Nie",
+        "always": "Immer bei starker Aktivität"
+      }
+    },
+    "language": {
+      "options": {
+        "auto": "Sprache von Home Assistant",
+        "en": "English",
+        "de": "Deutsch"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "chance_tonight": {
+        "name": "Chance heute Nacht"
+      },
+      "chance_before_bedtime": {
+        "name": "Chance vor Schlafenszeit"
+      },
+      "activity_now": {
+        "name": "Aktivität jetzt"
+      },
+      "clear_sky": {
+        "name": "Klarer Himmel"
+      }
+    },
+    "binary_sensor": {
+      "visible_now": {
+        "name": "Jetzt sichtbar"
+      }
+    },
+    "event": {
+      "watch": {
+        "name": "Watch",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "brief": "Abendbericht",
+              "upgrade": "Besser",
+              "downgrade": "Schlechter",
+              "heads_up": "Vorwarnung",
+              "go_now": "Jetzt rausgehen"
+            }
+          }
+        }
+      }
+    },
+    "switch": {
+      "wake_me_tonight": {
+        "name": "Heute Nacht wecken"
+      }
+    },
+    "button": {
+      "seen": {
+        "name": "Gesehen"
+      },
+      "not_seen": {
+        "name": "Nicht gesehen"
+      },
+      "send_test": {
+        "name": "Testnachricht senden"
+      }
+    }
+  }
+}

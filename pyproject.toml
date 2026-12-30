@@ -1,0 +1,18 @@
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.ruff]
+target-version = "py314"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B"]
+ignore = ["B008"]  # Constants() is frozen
+
+[tool.ruff.lint.per-file-ignores]
+"custom_components/aurora_watch/model/geomag.py" = ["E501"]  # coefficient table
+
+[tool.ruff.lint.isort]
+known-first-party = ["custom_components", "model"]
