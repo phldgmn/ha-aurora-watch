@@ -1,2 +1,4 @@
-pytest-homeassistant-custom-component
+pytest-homeassistant-custom-component==0.13.375
+# HA does not pull its own pin; a newer one breaks the test fixtures
+habluetooth==7.1.2
 ruff
